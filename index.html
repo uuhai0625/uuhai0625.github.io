@@ -698,12 +698,14 @@
 
 <script>
   // portal clicks -> GA4 event "portal_click" (to compare the hero buttons, tiles and SNS)
+  // gtag only reads an arguments object; a plain array is ignored
+  function gtag(){ window.dataLayer.push(arguments); }
   document.addEventListener('click', function (e) {
     var a = e.target.closest('.cta, .quicklink, .social-links a, a.row');
     if (!a || !window.dataLayer) return;
     var kind = a.classList.contains('cta') ? 'hero' : a.classList.contains('quicklink') ? 'tile' : a.closest('.social-links') ? 'sns' : 'row';
     var title = a.querySelector('.row-title, .quicklink-title');
-    window.dataLayer.push(['event', 'portal_click', { kind: kind, label: (title ? title.textContent : a.textContent).trim().slice(0, 60) }]);
+    gtag('event', 'portal_click', { kind: kind, label: (title ? title.textContent : a.textContent).trim().slice(0, 60) });
   });
 </script>
 </body>
