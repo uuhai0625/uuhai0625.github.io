@@ -698,9 +698,26 @@
 </script>
 
 <script>
+  // ツールの「ツール一覧」(#free-tools)から来た人には、一覧を開いて見せる
+  (function () {
+    function openList() {
+      var d = document.getElementById('free-tools');
+      if (d && location.hash === '#free-tools') d.open = true;
+    }
+    openList();
+    window.addEventListener('hashchange', openList);
+  })();
   // portal clicks -> GA4 event "portal_click" (to compare the hero buttons, tiles and SNS)
   // gtag only reads an arguments object; a plain array is ignored
   function gtag(){ window.dataLayer.push(arguments); }
+  // 自分のツールから来た人はGA4で直接アクセスに混ざるので、どのツールからかを1回だけ送る
+  (function () {
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (!window.dataLayer || !document.referrer || (nav && nav.type !== 'navigate')) return;
+    var from = new URL(document.referrer);
+    if (from.host !== location.host || /^\/(en\/)?([\w-]+\.html)?$/.test(from.pathname)) return;
+    gtag('event', 'portal_arrival', { kind: location.hash === '#free-tools' ? 'list' : 'top', label: from.pathname.slice(0, 60) });
+  })();
   document.addEventListener('click', function (e) {
     var a = e.target.closest('.cta, .quicklink, .social-links a, a.row, a.work');
     if (!a || !window.dataLayer) return;
